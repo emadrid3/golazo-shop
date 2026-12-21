@@ -399,6 +399,14 @@ def main():
         "campos": ["id", "cat", "sub", "ruta", "nombre", "precio", "carpeta", "fotos"],
         "p": productos,
     }
+    # Etiqueta "Nuevo": solo para productos que NO están en la lista de ids del catálogo
+    # anterior (datos/ids_sin_etiqueta_nuevo.txt). Sin esa lista, el sitio usa la temporada.
+    lista_viejos = os.path.join(raiz, "datos", "ids_sin_etiqueta_nuevo.txt")
+    if os.path.isfile(lista_viejos):
+        with open(lista_viejos, encoding="utf-8") as fh:
+            viejos = {l.strip() for l in fh if l.strip() and not l.lstrip().startswith("#")}
+        out["nuevo"] = [i for i, p in enumerate(productos) if str(p[0]) not in viejos]
+        print(f"Etiqueta Nuevo: {len(out['nuevo']):,} productos nuevos")
     destino = os.path.join(raiz, "data", "catalogo.json")
     with open(destino, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))

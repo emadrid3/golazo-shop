@@ -1027,8 +1027,10 @@ function construir(json) {
   const cuenta = new Map();
   for (const p of DB.P) if (p.temp && p.temp.y1 >= DB.maxY - 1) cuenta.set(p.temp.label, (cuenta.get(p.temp.label) || 0) + 1);
   DB.temporadaNueva = [...cuenta].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  // "Nuevo": si el catálogo trae la lista json.nuevo (índices), solo esos; si no, por temporada
+  const nuevos = Array.isArray(json.nuevo) ? new Set(json.nuevo) : null;
   for (const p of DB.P) {
-    p.nuevo = !!(p.temp && p.temp.y1 >= DB.maxY - 1);
+    p.nuevo = nuevos ? nuevos.has(p.i) : !!(p.temp && p.temp.y1 >= DB.maxY - 1);
     p.fv = {};
     for (const f of FACETAS) p.fv[f.k] = f.get(p);
   }
