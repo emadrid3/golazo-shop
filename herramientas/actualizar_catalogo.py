@@ -238,6 +238,7 @@ def main():
     productos, ids_usados, carpetas_usadas = [], {}, {}
     total_bytes, total_fotos = 0, 0
     pendientes_opt = []
+    fotos_listas = []  # fotos web que ya vienen comprimidas
     bases = set()
 
     for nfila, r in enumerate(filas, start=2):
@@ -296,7 +297,19 @@ def main():
                 carpeta_real, difiere = disco.resolver(cand)
                 if carpeta_real:
                     break
-            if carpeta_real is None:
+            # Productos que trajo traer_nuevas.py: no tienen original, solo la foto web ya lista
+            listas = []
+            if a.optimizar and not (carpeta_real and any(
+                    os.path.splitext(f)[1].lower() in EXT_IMG
+                    for f in (disco.listar(os.path.join(raiz, carpeta_real)) or []))):
+                while os.path.isfile(os.path.join(raiz, "img", "g", pid, f"{len(listas) + 1}.webp")):
+                    listas.append(f"{len(listas) + 1}.webp")
+            if listas:
+                carpeta_real = carpeta_real or candidatas(carpeta)[0]
+                fotos = listas[:a.max_fotos] if a.max_fotos > 0 else listas
+                total_fotos += len(fotos)
+                fotos_listas += [os.path.join(raiz, "img", "g", pid, f) for f in fotos]
+            elif carpeta_real is None:
                 inc(nfila, "SIN FOTOS · carpeta no encontrada",
                     f"se esperaba la carpeta '{candidatas(carpeta)[0]}'", nombre, carpeta)
             else:
@@ -381,7 +394,7 @@ def main():
                     guardar_manifiesto()
                     print(f"  {hechos:,}/{len(tareas):,}", flush=True)
         guardar_manifiesto()
-        opt_bytes = sum(os.path.getsize(d) for d in destinos if os.path.exists(d))
+        opt_bytes = sum(os.path.getsize(d) for d in destinos + fotos_listas if os.path.exists(d))
         print(f"  {hechos:,} versiones web nuevas generadas", flush=True)
         total_bytes = opt_bytes
 
