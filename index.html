@@ -1040,6 +1040,8 @@ function construir(json) {
    FACETAS (filtros) — se generan a partir de los datos
    ===================================================================== */
 const FACETAS = [
+  // mismos productos que llevan la etiqueta "Nuevo" (enlace directo: ?nuevo=si)
+  { k: 'nuevo', t: 'Novedades', get: p => p.nuevo ? ['si'] : [], label: () => 'Agregadas recientemente', abierta: true },
   { k: 'cat', t: 'Categoría', get: p => [p.cat], label: v => { const c = CATEGORIAS[N(v)]; return c && N(c[0]) !== N(v) ? `${v} · ${c[0]}` : v; }, abierta: true },
   { k: 'sec', t: 'Sección', get: p => p.seccion ? [p.seccion] : [], label: etiquetaSeccion, abierta: true },
   { k: 'sub', t: 'Subcategoría', get: p => p.sub ? [p.sub] : [], label: etiquetaSub, buscar: true },
@@ -1323,7 +1325,7 @@ function renderChips() {
   // título contextual
   const t = S.fav ? 'Mis favoritos' : S.q ? `Resultados para «${S.q}»` :
     S.f.eq.size === 1 ? [...S.f.eq][0] : S.f.sub.size === 1 ? labelDe('sub', [...S.f.sub][0]) :
-    S.f.sec.size === 1 ? labelDe('sec', [...S.f.sec][0]) : S.f.cat.size === 1 ? labelDe('cat', [...S.f.cat][0]) : 'Catálogo';
+    S.f.sec.size === 1 ? labelDe('sec', [...S.f.sec][0]) : S.f.cat.size === 1 ? labelDe('cat', [...S.f.cat][0]) : S.f.nuevo.size ? 'Recién agregadas' : 'Catálogo';
   $('#catTitle').textContent = t;
   $$('.nav-btn[data-cat]').forEach(b => b.classList.toggle('act', S.f.cat.size === 1 && S.f.cat.has(b.dataset.cat)));
 }
@@ -1504,6 +1506,7 @@ function renderAccesos() {
     f1: 'linear-gradient(140deg,#2c2410,#060606 70%)', kid: 'linear-gradient(140deg,#222226,#060606 70%)', ropa: 'linear-gradient(140deg,#1b1b1d,#050505 70%)',
   };
   const A = [
+    ['Recién agregadas', { nuevo: ['si'] }, 'star', g.nuevo],
     ['Selecciones', { sec: ['National Teams'] }, 'globe', g.futbol],
     ['Retro', { ver: ['Retro'] }, 'retro', g.retro],
     DB.temporadaNueva ? [`Temporada ${DB.temporadaNueva}`, { temp: [DB.temporadaNueva] }, 'star', g.nuevo] : null,
